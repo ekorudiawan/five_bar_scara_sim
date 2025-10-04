@@ -164,11 +164,11 @@ class Scara5BarSim:
         ui = {
             # correct order: (name, min, max, start)
             "reset":      p.addUserDebugParameter("reset", 0, 1, 1),
-            "mode":       p.addUserDebugParameter("mode (0=auto,1=manual)", 0, 1, 1),
+            "mode":       p.addUserDebugParameter("mode (0=FK,1=IK)", 0, 1, 1),
             "a1_deg":     p.addUserDebugParameter("Joint 1 (deg)", -180, 180, 135),
             "a2_deg":     p.addUserDebugParameter("Joint 2 (deg)", -180, 180, 45),
             "z_m":          p.addUserDebugParameter("Joint 3 (m)", 0.0, 0.8, 0.0),
-            # for auto mode (target x,y)
+            # for IK mode (target x,y)
             "x":          p.addUserDebugParameter("EE X (m)", -0.4, 0.4, 0.0),
             "y":          p.addUserDebugParameter("EE Y (m)", -0.0, 0.6, (math.sqrt(2)/2)*(self.params.l1 + self.params.l2)*0.0),
             "z":          p.addUserDebugParameter("EE Z (m)", 0.0, 0.8, 0.0),
@@ -185,7 +185,7 @@ class Scara5BarSim:
                 p.stepSimulation()
 
                 mode_val = int(round(p.readUserDebugParameter(self.ui["mode"])))
-                mode = "manual" if mode_val == 1 else "auto"
+                mode = "FK" if mode_val == 1 else "IK"
 
                 # read joints
                 jp = {
@@ -198,11 +198,11 @@ class Scara5BarSim:
                 z = jp["z"]
 
                 # target setpoint
-                if mode == "manual":
+                if mode == "FK":
                     tgt_a1 = math.radians(p.readUserDebugParameter(self.ui["a1_deg"]))
                     tgt_a2 = math.radians(p.readUserDebugParameter(self.ui["a2_deg"]))
                     joint_z = p.readUserDebugParameter(self.ui["z_m"])
-                    tgt_z  = joint_z   # manual: pakai input langsung dari joint slider
+                    tgt_z  = joint_z   # FK: pakai input langsung dari joint slider
 
                 else:
                     tx = p.readUserDebugParameter(self.ui["x"])
@@ -234,14 +234,14 @@ class Scara5BarSim:
                 if now - prev_print > 0.5:
                     if fk_xy is not None:
                         xe, ye = fk_xy
-                        p.addUserDebugText(f"ee_x: {xe:0.3f}", [1.25, -1.3, 2.0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
-                        p.addUserDebugText(f"ee_y: {ye:0.3f}", [1.25, -1.6, 1.5], [1, 0, 0], lifeTime=TEXT_LIFETIME)
-                        p.addUserDebugText(f"ee_z: {z:0.3f}",  [1.25, -1.9, 1.0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        p.addUserDebugText(f"ee_x: {xe:0.3f}", [-0.25, -0.3, 1.4], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        p.addUserDebugText(f"ee_y: {ye:0.3f}", [-0.25, -0.3, 1.2], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        p.addUserDebugText(f"ee_z: {z:0.3f}",  [-0.25, -0.3, 1.0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
 
-                        if mode == "auto":
-                            p.addUserDebugText(f"target_x: {xe:0.3f}", [-1.25, -1.3, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
-                            p.addUserDebugText(f"target_y: {ye:0.3f}", [-1.25, -1.6, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
-                            p.addUserDebugText(f"target_z: {z:0.3f}",  [-1.25, -1.9, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        # if mode == "IK":
+                        #     p.addUserDebugText(f"target_x: {xe:0.3f}", [-1.25, -1.3, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        #     p.addUserDebugText(f"target_y: {ye:0.3f}", [-1.25, -1.6, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
+                        #     p.addUserDebugText(f"target_z: {z:0.3f}",  [-1.25, -1.9, 0], [1, 0, 0], lifeTime=TEXT_LIFETIME)
                     else:
                         p.addUserDebugText("FK: unreachable/invalid", [0, 0, 1], [1, 0, 0], lifeTime=TEXT_LIFETIME)
                     prev_print = now
